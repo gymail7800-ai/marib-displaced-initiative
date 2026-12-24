@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مجتمع النازحين | Displaced Community & Humanitarian Systems</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-light: #f7f4ee;
+      --bg-dark: #0d1b15;
+      --bg-green: #163828;
+      --bg-amber: #c26d27;
+      --text-dark: #14221b;
+      --text-light: #f7f4ee;
+      --muted-dark: #4a5d52;
+      --muted-light: #b8c9bf;
+      --accent: #e08e36;
+      --border-light: rgba(20, 34, 27, 0.12);
+      --border-dark: rgba(247, 244, 238, 0.16);
+      --radius: 16px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Cairo", "Inter", system-ui, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      overflow-x: clip;
+      line-height: 1.65;
+    }
+
+    body.reduced-motion *, body.reduced-motion *::before, body.reduced-motion *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+
+    /* Fixed WebGL Canvas */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Sticky Top Nav */
+    .top-nav {
+      position: fixed;
+      top: 0;
+      inset-inline: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 0.9rem;
+      background: rgba(13, 27, 21, 0.82);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dark);
+      gap: 0.5rem;
+    }
+    .nav-brand { font-weight: 900; font-size: 0.88rem; color: var(--text-light); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-links { display: none; gap: 1.25rem; }
+    .nav-links a { color: var(--muted-light); text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-actions { display: flex; align-items: center; gap: 0.4rem; flex-shrink: 0; }
+    .motion-btn {
+      background: transparent;
+      border: 1px solid var(--border-dark);
+      color: var(--text-light);
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .top-nav .btn {
+      min-height: 36px;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.65rem 1.35rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      background: var(--accent);
+      color: #141414;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: 0.95; }
+
+    /* Content Layer */
+    main { position: relative; z-index: 2; }
+    section {
+      position: relative;
+      min-height: 100vh;
+      padding: 6rem 1.25rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .container { width: 100%; max-width: 1120px; margin-inline: auto; }
+
+    .theme-dark { background: rgba(13, 27, 21, 0.82); color: var(--text-light); }
+    .theme-light { background: var(--bg-light); color: var(--text-dark); }
+    .theme-green { background: var(--bg-green); color: var(--text-light); }
+    .theme-amber { background: var(--bg-amber); color: #141414; }
+
+    .kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    .theme-amber .kicker { color: #141414; opacity: 0.8; }
+    .theme-light .kicker { color: var(--bg-green); }
+
+    h1, h2, h3 { margin: 0 0 0.75rem; line-height: 1.25; }
+    h1 { font-size: clamp(2.1rem, 5.5vw, 4rem); font-weight: 900; }
+    h2 { font-size: clamp(1.6rem, 3.8vw, 2.75rem); font-weight: 800; }
+    .en-sub {
+      display: block;
+      font-family: "Inter", sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0.78;
+      margin-bottom: 0.75rem;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    p { margin: 0 0 1rem; max-width: 62ch; }
+
+    /* 1. Hero with Depth Layer Title */
+    .hero-section {
+      min-height: 110vh;
+      background: transparent;
+      text-align: center;
+      align-items: center;
+    }
+    .hero-bg-title {
+      font-size: clamp(3.5rem, 13vw, 9.5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(247, 244, 238, 0.14);
+      user-select: none;
+      margin-bottom: -1.5rem;
+    }
+    .hero-foreground {
+      position: relative;
+      z-index: 3;
+      background: rgba(13, 27, 21, 0.65);
+      backdrop-filter: blur(8px);
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-dark);
+      max-width: 680px;
+      margin-inline: auto;
+    }
+
+    /* 2. Pinned Scroll Demo */
+    .pin-section { min-height: 200vh; justify-content: flex-start; background: transparent; }
+    .pin-sticky {
+      position: sticky;
+      top: 5rem;
+      max-width: 480px;
+      background: rgba(13, 27, 21, 0.82);
+      backdrop-filter: blur(10px);
+      padding: 1.75rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-dark);
+    }
+
+    /* 4. Inside / Cutaway Callouts */
+    .callouts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .callout-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+    }
+
+    /* 5. Scale Comparator */
+    .scale-bars { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    .scale-item { background: #fff; border: 1px solid var(--border-light); border-radius: 12px; padding: 1rem; }
+    .scale-bar-fill { height: 10px; border-radius: 999px; background: var(--bg-green); margin-top: 0.5rem; }
+
+    /* 6. Horizontal Timeline */
+    .timeline-track {
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 1rem;
+      margin-top: 1.5rem;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent) rgba(255, 255, 255, 0.1);
+    }
+    .timeline-track::-webkit-scrollbar { height: 6px; }
+    .timeline-track::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.08); border-radius: 999px; }
+    .timeline-track::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+    #configurator.theme-green { background: rgba(22, 56, 40, 0.72); backdrop-filter: blur(4px); }
+    .timeline-card {
+      flex: 0 0 min(82vw, 300px);
+      scroll-snap-align: start;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+    }
+
+    /* 7. Calculator */
+    .calc-box {
+      background: #fff;
+      color: var(--text-dark);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      border: 1px solid var(--border-light);
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    .calc-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    .calc-stat {
+      background: var(--bg-light);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .calc-stat strong { display: block; font-size: 1.75rem; color: var(--bg-green); }
+
+    /* 8. Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .gallery-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-dark);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    /* 9. Configurator */
+    .config-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+    .config-btn {
+      min-height: 44px;
+      padding: 0.55rem 1.1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
+      background: rgba(13, 27, 21, 0.8);
+      color: var(--text-light);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .config-btn.active { background: var(--accent); color: #141414; border-color: var(--accent); }
+
+    /* 10. Stacking Cards */
+    .stack-wrap { display: grid; gap: 1rem; margin-top: 1.5rem; }
+    .stack-card {
+      position: sticky;
+      top: 5.5rem;
+      background: #fff;
+      color: var(--text-dark);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 11. FAQ */
+    .faq-list { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+    details {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+    }
+    summary { font-weight: 700; cursor: pointer; }
+    details p { margin-top: 0.6rem; font-size: 0.94rem; color: var(--muted-light); }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 2;
+      background: #08120e;
+      color: var(--muted-light);
+      padding: 1.25rem;
+      text-align: center;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border-dark);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+      .calc-box { grid-template-columns: 1fr 1.4fr; align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+
+  <header class="top-nav">
+    <a href="#hero" class="nav-brand">مجتمع النازحين | Humanitarian 3D</a>
+    <nav class="nav-links" aria-label="التنقل">
+      <a href="#demo">العرض</a>
+      <a href="#calculator">الحاسبة</a>
+      <a href="#configurator">المكوّن</a>
+      <a href="#faq">الأسئلة</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="motion-btn" id="motionToggle" type="button">تقليل الحركة</button>
+      <a href="#finale" class="btn">ساهم الآن</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero -->
+    <section id="hero" class="hero-section">
+      <div class="container">
+        <div class="hero-bg-title" aria-hidden="true">HUMANITY</div>
+        <div class="hero-foreground">
+          <span class="kicker">الاستجابة الإنسانية المعاصرة • Global Displacement</span>
+          <h1>نحو منظومة إنسانية تحفظ الكرامة وتُسرّع التعافي</h1>
+          <span class="en-sub">Dignity-first shelter, clean water, and community-led resilience.</span>
+          <p>أكثر من 120 مليون شخص حول العالم نزحوا قسراً؛ التصميم الذكي والتوطين هما مفتاح الاستجابة الفعالة.</p>
+          <a href="#demo" class="btn">استكشف المنظومة ثلاثية الأبعاد</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pinned Scroll Demo -->
+    <section id="demo" class="pin-section">
+      <div class="container">
+        <div class="pin-sticky">
+          <span class="kicker">02 • عرض تفاعلي بالتمرير (Pin + Scrub)</span>
+          <h2>وحدة الإيواء والمرونة المجتمعية</h2>
+          <span class="en-sub">Scroll to inspect structural layers &amp; lighting shifts.</span>
+          <p>أثناء التمرير، تتفكك الوحدة ثلاثية الأبعاد وتدور لتوضيح كيف تتكامل الطاقة الشمسية، التهوية، وحماية الخصوصية في مساحة واحدة.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Detail / Macro -->
+    <section id="detail" class="theme-light">
+      <div class="container">
+        <span class="kicker">03 • التفاصيل والمعيار (Sphere Standard)</span>
+        <h2>معيار الكرامة في المساحة المعيشية</h2>
+        <span class="en-sub">3.5 m² minimum covered living space per person.</span>
+        <p>وفقاً لمعايير «اسفير» الإنسانية العالمية، تحتاج كل أسرة إلى مساحة آمنة تحميها من المناخ القاسي وتضمن خصوصية النساء والأطفال.</p>
+      </div>
+    </section>
+
+    <!-- 4. Inside / Cutaway -->
+    <section id="inside" class="theme-green">
+      <div class="container">
+        <span class="kicker">04 • في الداخل (Exploded &amp; Cutaway)</span>
+        <h2>البنية الداخلية للمنظومة الإنسانية</h2>
+        <span class="en-sub">Four interconnected pillars inside every resilient camp.</span>
+        <div class="callouts-grid">
+          <div class="callout-card"><h3>المأوى المعزول</h3><p>حماية حرارية ومقاومة للرياح والأمطار الموسمية.</p></div>
+          <div class="callout-card"><h3>المياه والإصحاح (WASH)</h3><p>15 لتراً من المياه النظيفة يومياً لكل فرد كحد أدنى.</p></div>
+          <div class="callout-card"><h3>الحماية الرقمية</h3><p>حفظ بيانات المستفيدين بخصوصية وأمان لمنع الاستغلال.</p></div>
+          <div class="callout-card"><h3>التعليم الآمن</h3><p>مساحات صديقة للطفل تمنع التسرب الدراسي أثناء النزوح.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Scale Comparator -->
+    <section id="scale" class="theme-light">
+      <div class="container">
+        <span class="kicker">05 • مقارن المقاييس (Scale Comparator)</span>
+        <h2>من خيمة فردية إلى تجمع مجتمعي متكامل</h2>
+        <span class="en-sub">Comparing humanitarian footprint from 1 family to 100+ households.</span>
+        <div class="scale-bars">
+          <div class="scale-item"><strong>وحدة أسرة واحدة (5 أفراد)</strong> — 17.5 م² مساحة مغطاة<div class="scale-bar-fill" style="width: 18%;"></div></div>
+          <div class="scale-item"><strong>كتلة سكنية (16 أسرة)</strong> — نقطة مياه + إنارة شمسية مشتركة<div class="scale-bar-fill" style="width: 48%;"></div></div>
+          <div class="scale-item"><strong>مركز مجتمعي (100 أسرة)</strong> — عيادة أولية + مساحة تعليمية<div class="scale-bar-fill" style="width: 92%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Horizontal Process Timeline -->
+    <section id="process" class="theme-dark">
+      <div class="container">
+        <span class="kicker">06 • الجدول الزمني للاستجابة (Timeline)</span>
+        <h2>مراحل التحول من الطوارئ إلى التعافي</h2>
+        <span class="en-sub">Swipe or scroll horizontally through the 4 response phases.</span>
+        <div class="timeline-track">
+          <article class="timeline-card"><h3>1. الرصد والتقييم</h3><p>تحديد الاحتياجات العاجلة خلال أول 72 ساعة من النزوح.</p></article>
+          <article class="timeline-card"><h3>2. الإغاثة المنقذة للحياة</h3><p>توفير المأوى الطارئ، المياه النظيفة، والغذاء الأساسي.</p></article>
+          <article class="timeline-card"><h3>3. المساعدات النقدية</h3><p>تمكين الأسر من شراء احتياجاتها بكرامة ودعم السوق المحلي.</p></article>
+          <article class="timeline-card"><h3>4. التوطين والتعافي</h3><p>نقل القيادة للمبادرات المحلية وبناء سبل عيش مستدامة.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Real Calculator -->
+    <section id="calculator" class="theme-amber">
+      <div class="container">
+        <span class="kicker">07 • حاسبة الاحتياج الإنساني (Live Simulator)</span>
+        <h2>احسب الاحتياج اليومي الفعلي وفق معايير اسفير</h2>
+        <span class="en-sub">Real calculation based on 5 persons/family &amp; 15L water/person/day.</span>
+        <div class="calc-box">
+          <div>
+            <label for="familyInput"><strong>عدد الأسر النازحة: <span id="familyCountLabel">25</span> أسرة</strong></label>
+            <input id="familyInput" type="range" min="1" max="500" value="25" style="width:100%; margin-top:0.75rem;" />
+          </div>
+          <div class="calc-results">
+            <div class="calc-stat"><strong id="waterOut">1,875</strong><span>لتر مياه يومياً</span></div>
+            <div class="calc-stat"><strong id="spaceOut">438</strong><span>م² مساحة إيواء</span></div>
+            <div class="calc-stat"><strong id="kitsOut">25</strong><span>سلة غذائية شهرية</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Gallery of Trending Topics -->
+    <section id="gallery" class="theme-dark">
+      <div class="container">
+        <span class="kicker">08 • أبرز القضايا المتداولة الآن (Trending Topics)</span>
+        <h2>ما الذي يشغل المنظومات الإنسانية اليوم؟</h2>
+        <span class="en-sub">Key shifts shaping modern humanitarian action.</span>
+        <div class="gallery-grid">
+          <article class="gallery-card"><h3>التوطين (Localization)</h3><p>إشراك المنظمات والمبادرات المحلية في صنع القرار وتنفيذ الاستجابة.</p></article>
+          <article class="gallery-card"><h3>التكيف المناخي</h3><p>تصميم مخيمات مقاومة للسيول وموجات الحر الشديدة.</p></article>
+          <article class="gallery-card"><h3>المساعدات النقدية</h3><p>تحويل الدعم من طرود تقليدية إلى قسائم ونقد يمنح الأسرة حرية الاختيار.</p></article>
+          <article class="gallery-card"><h3>البيانات المسؤولة</h3><p>حماية خصوصية النازحين الرقمية عند التسجيل والتوزيع.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Live Configurator -->
+    <section id="configurator" class="theme-green">
+      <div class="container">
+        <span class="kicker">09 • مُكوّن المنظومة المباشر (Live Configurator)</span>
+        <h2>اختر مسار الدعم وشاهد النموذج يتفاعل مباشرة</h2>
+        <span class="en-sub">Select a humanitarian pillar to update the 3D centerpiece.</span>
+        <div class="config-controls">
+          <button class="config-btn active" data-color="#e08e36" data-label="مسار الإيواء والكسوة">الإيواء والكسوة</button>
+          <button class="config-btn" data-color="#38bdf8" data-label="مسار المياه والإصحاح">المياه والإصحاح</button>
+          <button class="config-btn" data-color="#34d399" data-label="مسار التعليم والحماية">التعليم والحماية</button>
+          <button class="config-btn" data-color="#f43f5e" data-label="مسار الرعاية الصحية">الرعاية الصحية</button>
+        </div>
+        <p id="configStatus" style="margin-top:1rem; font-weight:700;">المسار المحدد: مسار الإيواء والكسوة</p>
+      </div>
+    </section>
+
+    <!-- 10. Stacking Cards (Plans / Links) -->
+    <section id="plans" class="theme-light">
+      <div class="container">
+        <span class="kicker">10 • مسارات المشاركة (Stacking Cards)</span>
+        <h2>كيف يمكنك أن تكون جزءاً من الحل؟</h2>
+        <div class="stack-wrap">
+          <article class="stack-card"><h3>1. التطوع الميداني والرقمي</h3><p>المساهمة في الرصد الميداني، الترجمة، أو إدارة البيانات الإنسانية.</p></article>
+          <article class="stack-card"><h3>2. الدعم العيني المباشر</h3><p>توفير سلال غذائية، حقائب مدرسية، أو مستلزمات إيواء موثقة.</p></article>
+          <article class="stack-card"><h3>3. الشراكة المجتمعية</h3><p>ربط المبادرات المحلية بالجهات الداعمة لتعزيز التوطين.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ -->
+    <section id="faq" class="theme-dark">
+      <div class="container">
+        <span class="kicker">11 • الأسئلة الشائعة (FAQ)</span>
+        <h2>إجابات واضحة على أبرز التساؤلات</h2>
+        <div class="faq-list">
+          <details><summary>ما هو معيار اسفير (Sphere) المستخدم في الحاسبة؟</summary><p>هو ميثاق إنساني عالمي يحدد الحد الأدنى من المعايير في المياه (15 لتراً/فرد/يوم) والمأوى (3.5 م²/فرد) لضمان حياة كريمة.</p></details>
+          <details><summary>لماذا تركز المنظومات الحديثة على التوطين؟</summary><p>لأن المبادرات المحلية هي الأسرع وصولاً والأكثر فهماً لاحتياجات المجتمع، مما يقلل التكاليف ويزيد الأثر.</p></details>
+          <details><summary>هل المساعدات النقدية أفضل من السلال الغذائية؟</summary><p>عندما تتوفر الأسواق، تمنح المساعدات النقدية الأسرة حرية اختيار أولوياتها وتنعش الاقتصاد المحلي في آنٍ واحد.</p></details>
+          <details><summary>كيف يتم حماية بيانات الأسر النازحة؟</summary><p>عبر جمع الحد الأدنى الضروري من البيانات وتشفيرها وعدم مشاركتها مع أي طرف غير مخوّل.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Finale -->
+    <section id="finale" class="hero-section">
+      <div class="container">
+        <div class="hero-foreground">
+          <span class="kicker">12 • الخاتمة (Finale)</span>
+          <h2>كل مساهمة تصنع فرقاً حقيقياً</h2>
+          <span class="en-sub">Every action strengthens community resilience.</span>
+          <p>ابدأ اليوم بدعم مبادرة مجتمعية موثوقة أو شارك المعرفة لبناء استجابة إنسانية أكثر كرامة.</p>
+          <a href="#hero" class="btn">العودة إلى البداية ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 مجتمع النازحين — نموذج تفاعلي ثلاثي الأبعاد (Three.js + WebGL) بدون صور.</span>
+  </footer>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (function () {
+      const motionBtn = document.getElementById("motionToggle");
+      let reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) document.body.classList.add("reduced-motion");
+
+      motionBtn.addEventListener("click", () => {
+        reducedMotion = !reducedMotion;
+        document.body.classList.toggle("reduced-motion", reducedMotion);
+        motionBtn.textContent = reducedMotion ? "تفعيل الحركة" : "تقليل الحركة";
+      });
+
+      // Calculator
+      const familyInput = document.getElementById("familyInput");
+      const familyLabel = document.getElementById("familyCountLabel");
+      const waterOut = document.getElementById("waterOut");
+      const spaceOut = document.getElementById("spaceOut");
+      const kitsOut = document.getElementById("kitsOut");
+
+      const updateCalc = () => {
+        const f = Number(familyInput.value);
+        const people = f * 5;
+        familyLabel.textContent = f;
+        waterOut.textContent = (people * 15).toLocaleString("en-US");
+        spaceOut.textContent = Math.round(people * 3.5).toLocaleString("en-US");
+        kitsOut.textContent = f.toLocaleString("en-US");
+      };
+      familyInput.addEventListener("input", updateCalc);
+      updateCalc();
+
+      // Three.js Procedural 3D Scene
+      const canvas = document.getElementById("webgl-canvas");
+      if (!window.THREE || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(0, 0.5, 6);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambient);
+      const keyLight = new THREE.DirectionalLight(0xe08e36, 1.8);
+      keyLight.position.set(4, 6, 5);
+      scene.add(keyLight);
+
+      const group = new THREE.Group();
+      scene.add(group);
+
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0xe08e36, roughness: 0.35, metalness: 0.25, wireframe: false });
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, metalness: 0.1, wireframe: true });
+
+      const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), coreMat);
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.65, 1), shellMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.04, 12, 64), new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.5 }));
+      ring.rotation.x = Math.PI / 2.4;
+
+      group.add(core, shell, ring);
+
+      // Configurator
+      const configStatus = document.getElementById("configStatus");
+      document.querySelectorAll(".config-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".config-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const hex = btn.dataset.color;
+          coreMat.color.set(hex);
+          keyLight.color.set(hex);
+          configStatus.textContent = "المسار المحدد: " + btn.dataset.label;
+        });
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        const scrollMax = Math.max(1, document.body.scrollHeight - window.innerHeight);
+        const progress = window.scrollY / scrollMax;
+
+        if (!reducedMotion) {
+          group.rotation.y += 0.004;
+          shell.rotation.x = progress * Math.PI * 2;
+          const explode = Math.sin(progress * Math.PI * 2) * 0.35;
+          shell.scale.setScalar(1 + Math.abs(explode) * 0.25);
+          camera.position.z = 6 - Math.sin(progress * Math.PI) * 1.2;
+        }
+        renderer.render(scene, camera);
+      };
+      animate();
+    })();
+  </script>
+</body>
+</html>
