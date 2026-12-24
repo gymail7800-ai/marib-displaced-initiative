@@ -41,15 +41,42 @@
       scroll-behavior: auto !important;
     }
 
-    /* Fixed WebGL Canvas */
-    #webgl-canvas {
+    /* Fixed Depth-Layered Hero Image */
+    .hero-visual-bg {
       position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(82vw, 520px);
+      height: min(62vh, 520px);
+      object-fit: cover;
+      border-radius: 28px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(247, 244, 238, 0.2);
       z-index: 1;
       pointer-events: none;
+      transition: transform 0.2s ease-out, opacity 0.4s ease;
     }
+
+    /* Top Live Updates Dashboard */
+    .live-ticker {
+      position: fixed;
+      top: 56px;
+      inset-inline: 0;
+      z-index: 45;
+      background: rgba(22, 56, 40, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-dark);
+      padding: 0.45rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+    .ticker-stat strong { color: var(--accent); }
 
     /* Sticky Top Nav */
     .top-nav {
@@ -338,22 +365,30 @@
   </style>
 </head>
 <body>
-  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
+  <img src="hero-image.jpg" alt="مبادرة مجتمع النازحين" class="hero-visual-bg" id="heroVisual" />
 
   <header class="top-nav">
-    <a href="#hero" class="nav-brand">مجتمع النازحين | Humanitarian 3D</a>
+    <a href="#hero" class="nav-brand">مجتمع النازحين | Humanitarian</a>
     <nav class="nav-links" aria-label="التنقل">
       <a href="#demo">العرض</a>
       <a href="#camps">المخيمات</a>
-      <a href="#calculator">الحاسبة</a>
-      <a href="#request-help">التسجيل وطلب المساعدة</a>
-      <a href="#faq">الأسئلة</a>
+      <a href="#request-help">التسجيل</a>
+      <a href="#login">تسجيل الدخول</a>
     </nav>
     <div class="nav-actions">
       <button class="motion-btn" id="motionToggle" type="button">تقليل الحركة</button>
-      <a href="#finale" class="btn">ساهم الآن</a>
+      <a href="#request-help" class="btn">ساهم الآن</a>
     </div>
   </header>
+
+  <div class="live-ticker" role="region" aria-label="لوحة تحديثات التعداد والأسماء المسجلة">
+    <div class="ticker-stat">
+      التعداد السكاني للنازحين: <strong id="popCount">2,140</strong> فرداً (<strong id="famCount">428</strong> أسرة)
+    </div>
+    <div class="ticker-names">
+      آخر المسجلين: <span id="recentNames">أحمد علي • فاطمة سالم • محمد ناصر</span>
+    </div>
+  </div>
 
   <main>
     <!-- 1. Hero -->
@@ -576,6 +611,29 @@
       </div>
     </section>
 
+    <!-- تسجيل الدخول -->
+    <section id="login" class="theme-dark">
+      <div class="container">
+        <span class="kicker">بوابة المنسقين والأسر • Portal Login</span>
+        <h2>تسجيل الدخول</h2>
+        <span class="en-sub">Sign in to manage camp updates or track your assistance request.</span>
+        <form id="loginForm" class="calc-box" style="grid-template-columns: 1fr; max-width: 520px;" novalidate>
+          <div>
+            <label for="loginId"><strong>رقم الهاتف أو البريد الإلكتروني</strong></label>
+            <input id="loginId" type="text" required placeholder="أدخل رقم الهاتف أو البريد" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+          </div>
+          <div>
+            <label for="loginPass"><strong>رمز الدخول</strong></label>
+            <input id="loginPass" type="password" required placeholder="••••••••" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
+            <button type="submit" class="btn">دخول</button>
+            <span id="loginFeedback" role="status" aria-live="polite" style="font-weight:700; color:var(--bg-green);"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- 12. Finale -->
     <section id="finale" class="hero-section">
       <div class="container">
@@ -719,7 +777,36 @@
           }
           aidFeedback.style.color = "#163828";
           aidFeedback.textContent = `تم استلام طلبك (${type}) باسم ${name} في ${camp} بنجاح.`;
+
+          const popEl = document.getElementById("popCount");
+          const famEl = document.getElementById("famCount");
+          const namesEl = document.getElementById("recentNames");
+          if (popEl && famEl && namesEl) {
+            const curPop = Number(popEl.textContent.replace(/,/g, "")) + 5;
+            const curFam = Number(famEl.textContent.replace(/,/g, "")) + 1;
+            popEl.textContent = curPop.toLocaleString("en-US");
+            famEl.textContent = curFam.toLocaleString("en-US");
+            namesEl.textContent = `${name} • ${namesEl.textContent}`;
+          }
           aidForm.reset();
+        });
+      }
+
+      // Login Form
+      const loginForm = document.getElementById("loginForm");
+      const loginFeedback = document.getElementById("loginFeedback");
+      if (loginForm && loginFeedback) {
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const id = document.getElementById("loginId").value.trim();
+          const pass = document.getElementById("loginPass").value.trim();
+          if (!id || !pass) {
+            loginFeedback.style.color = "#b91c1c";
+            loginFeedback.textContent = "يرجى إدخال بيانات الدخول كاملة.";
+            return;
+          }
+          loginFeedback.style.color = "#163828";
+          loginFeedback.textContent = "تم التحقق بنجاح. جاري تحويلك إلى لوحة المتابعة...";
         });
       }
 
