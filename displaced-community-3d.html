@@ -151,31 +151,39 @@
     }
     p { margin: 0 0 1rem; max-width: 62ch; }
 
-    /* 1. Hero with Depth Layer Title */
+    /* 1. Hero with True Depth Layer Title (behind 3D canvas) */
     .hero-section {
-      min-height: 110vh;
+      min-height: 105vh;
       background: transparent;
-      text-align: center;
-      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 3.5rem;
     }
     .hero-bg-title {
-      font-size: clamp(3.5rem, 13vw, 9.5rem);
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -52%);
+      z-index: 0;
+      font-family: "Inter", "Cairo", sans-serif;
+      font-size: clamp(4.5rem, 18vw, 15rem);
       font-weight: 900;
-      line-height: 1;
-      color: rgba(247, 244, 238, 0.14);
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: rgba(247, 244, 238, 0.92);
+      white-space: nowrap;
+      pointer-events: none;
       user-select: none;
-      margin-bottom: -1.5rem;
+      transition: opacity 0.4s ease;
     }
     .hero-foreground {
       position: relative;
       z-index: 3;
-      background: rgba(13, 27, 21, 0.65);
-      backdrop-filter: blur(8px);
-      padding: 1.75rem;
+      background: rgba(13, 27, 21, 0.72);
+      backdrop-filter: blur(12px);
+      padding: 1.5rem 1.75rem;
       border-radius: var(--radius);
       border: 1px solid var(--border-dark);
-      max-width: 680px;
-      margin-inline: auto;
+      max-width: 560px;
     }
 
     /* 2. Pinned Scroll Demo */
@@ -566,24 +574,51 @@
       const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
       camera.position.set(0, 0.5, 6);
 
-      const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+      const ambient = new THREE.AmbientLight(0xffffff, 0.45);
       scene.add(ambient);
-      const keyLight = new THREE.DirectionalLight(0xe08e36, 1.8);
+      const keyLight = new THREE.DirectionalLight(0xe08e36, 2.2);
       keyLight.position.set(4, 6, 5);
       scene.add(keyLight);
+
+      const spotLight = new THREE.PointLight(0x34d399, 2.5, 14);
+      spotLight.position.set(-3, 2, 4);
+      scene.add(spotLight);
 
       const group = new THREE.Group();
       scene.add(group);
 
-      const coreMat = new THREE.MeshStandardMaterial({ color: 0xe08e36, roughness: 0.35, metalness: 0.25, wireframe: false });
-      const shellMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.4, metalness: 0.1, wireframe: true });
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0xe08e36, roughness: 0.25, metalness: 0.45, emissive: 0x3a1d05, emissiveIntensity: 0.4 });
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.35, metalness: 0.2, wireframe: true });
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.3, metalness: 0.6 });
 
-      const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), coreMat);
-      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.65, 1), shellMat);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.04, 12, 64), new THREE.MeshStandardMaterial({ color: 0xf7f4ee, roughness: 0.5 }));
-      ring.rotation.x = Math.PI / 2.4;
+      const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 2), coreMat);
+      const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.68, 1), shellMat);
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.035, 16, 80), ringMat);
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.02, 12, 80), new THREE.MeshStandardMaterial({ color: 0xe08e36, roughness: 0.4 }));
+      ring1.rotation.x = Math.PI / 2.4;
+      ring2.rotation.y = Math.PI / 3;
 
-      group.add(core, shell, ring);
+      // Particle field
+      const pCount = 260;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount * 3; i++) {
+        pPos[i] = (Math.random() - 0.5) * 11;
+      }
+      pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xf7f4ee, size: 0.035, transparent: true, opacity: 0.65 }));
+
+      group.add(core, shell, ring1, ring2);
+      scene.add(particles);
+
+      // Cursor spotlight
+      window.addEventListener("pointermove", (e) => {
+        if (reducedMotion) return;
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+        spotLight.position.x = nx * 5;
+        spotLight.position.y = ny * 4;
+      });
 
       // Configurator
       const configStatus = document.getElementById("configStatus");
@@ -604,17 +639,24 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
+      const bgTitle = document.querySelector(".hero-bg-title");
       const animate = () => {
         requestAnimationFrame(animate);
         const scrollMax = Math.max(1, document.body.scrollHeight - window.innerHeight);
         const progress = window.scrollY / scrollMax;
 
+        if (bgTitle) {
+          bgTitle.style.opacity = String(Math.max(0, 1 - window.scrollY / 420));
+        }
+
         if (!reducedMotion) {
-          group.rotation.y += 0.004;
+          group.rotation.y += 0.0045;
+          particles.rotation.y -= 0.001;
           shell.rotation.x = progress * Math.PI * 2;
+          ring2.rotation.z = progress * Math.PI * 1.5;
           const explode = Math.sin(progress * Math.PI * 2) * 0.35;
-          shell.scale.setScalar(1 + Math.abs(explode) * 0.25);
-          camera.position.z = 6 - Math.sin(progress * Math.PI) * 1.2;
+          shell.scale.setScalar(1 + Math.abs(explode) * 0.28);
+          camera.position.z = 5.6 - Math.sin(progress * Math.PI) * 1.1;
         }
         renderer.render(scene, camera);
       };
