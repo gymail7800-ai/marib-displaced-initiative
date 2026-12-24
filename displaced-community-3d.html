@@ -344,8 +344,9 @@
     <a href="#hero" class="nav-brand">مجتمع النازحين | Humanitarian 3D</a>
     <nav class="nav-links" aria-label="التنقل">
       <a href="#demo">العرض</a>
+      <a href="#camps">المخيمات</a>
       <a href="#calculator">الحاسبة</a>
-      <a href="#configurator">المكوّن</a>
+      <a href="#request-help">التسجيل وطلب المساعدة</a>
       <a href="#faq">الأسئلة</a>
     </nav>
     <div class="nav-actions">
@@ -513,6 +514,68 @@
       </div>
     </section>
 
+    <!-- المخيمات -->
+    <section id="camps" class="theme-green">
+      <div class="container">
+        <span class="kicker">المخيمات والتجمعات • Displacement Camps</span>
+        <h2>نطاق التغطية الميدانية في المخيمات</h2>
+        <span class="en-sub">Active camp clusters &amp; priority humanitarian needs.</span>
+        <div class="gallery-grid">
+          <article class="gallery-card">
+            <h3>تجمعات مأرب الشمالية</h3>
+            <p>تركيز على تأمين المياه النظيفة، السلال الغذائية، وصيانة الخيام.</p>
+          </article>
+          <article class="gallery-card">
+            <h3>تجمعات مأرب الجنوبية</h3>
+            <p>دعم الأسر المستقبلة حديثاً بالكسوة، الإيواء الطارئ، والحقائب المدرسية.</p>
+          </article>
+          <article class="gallery-card">
+            <h3>الأسر خارج المخيمات</h3>
+            <p>استجابة مرنة للأسر النازحة في الأحياء السكنية عبر المساعدات النقدية والصحية.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- التسجيل وطلب المساعدة -->
+    <section id="request-help" class="theme-light">
+      <div class="container">
+        <span class="kicker">التسجيل وطلب المساعدة • Registration &amp; Aid Request</span>
+        <h2>سجّل أسرتك أو قدّم طلب مساعدة</h2>
+        <span class="en-sub">Confidential registration for displaced families and urgent needs.</span>
+        <form id="aidRequestForm" class="calc-box" style="grid-template-columns: 1fr;" novalidate>
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+            <div>
+              <label for="reqName"><strong>الاسم الكامل / Full Name</strong></label>
+              <input id="reqName" type="text" required placeholder="أدخل الاسم الثلاثي" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+            </div>
+            <div>
+              <label for="reqPhone"><strong>رقم الهاتف / الواتساب</strong></label>
+              <input id="reqPhone" type="tel" required placeholder="77XXXXXXX" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+            </div>
+            <div>
+              <label for="reqCamp"><strong>المخيم أو المنطقة</strong></label>
+              <input id="reqCamp" type="text" required placeholder="اسم المخيم أو الحي" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+            </div>
+            <div>
+              <label for="reqType"><strong>نوع الطلب</strong></label>
+              <select id="reqType" required style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;">
+                <option value="">اختر نوع الطلب</option>
+                <option value="تسجيل أسرة نازحة">تسجيل أسرة نازحة جديدة</option>
+                <option value="طلب سلة غذائية">طلب مساعدة غذائية</option>
+                <option value="طلب مأوى وكسوة">طلب مستلزمات إيواء وكسوة</option>
+                <option value="طلب رعاية صحية">طلب رعاية صحية طارئة</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
+            <button type="submit" class="btn">إرسال الطلب</button>
+            <span id="aidFeedback" role="status" aria-live="polite" style="font-weight:700; color:var(--bg-green);"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <!-- 12. Finale -->
     <section id="finale" class="hero-section">
       <div class="container">
@@ -638,6 +701,27 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
+
+      // Aid Request Form
+      const aidForm = document.getElementById("aidRequestForm");
+      const aidFeedback = document.getElementById("aidFeedback");
+      if (aidForm && aidFeedback) {
+        aidForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("reqName").value.trim();
+          const phone = document.getElementById("reqPhone").value.trim();
+          const camp = document.getElementById("reqCamp").value.trim();
+          const type = document.getElementById("reqType").value;
+          if (!name || !phone || !camp || !type) {
+            aidFeedback.style.color = "#b91c1c";
+            aidFeedback.textContent = "يرجى تعبئة جميع الحقول المطلوبة.";
+            return;
+          }
+          aidFeedback.style.color = "#163828";
+          aidFeedback.textContent = `تم استلام طلبك (${type}) باسم ${name} في ${camp} بنجاح.`;
+          aidForm.reset();
+        });
+      }
 
       const bgTitle = document.querySelector(".hero-bg-title");
       const animate = () => {
