@@ -426,13 +426,19 @@
       </div>
     </section>
 
-    <!-- 3. Detail / Macro -->
+    <!-- 3. Detail / Macro (Rebuilt: Editorial Macro Split) -->
     <section id="detail" class="theme-light">
-      <div class="container">
-        <span class="kicker">03 • التفاصيل والمعيار (Sphere Standard)</span>
-        <h2>معيار الكرامة في المساحة المعيشية</h2>
-        <span class="en-sub">3.5 m² minimum covered living space per person.</span>
-        <p>وفقاً لمعايير «اسفير» الإنسانية العالمية، تحتاج كل أسرة إلى مساحة آمنة تحميها من المناخ القاسي وتضمن خصوصية النساء والأطفال.</p>
+      <div class="container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2.5rem; align-items: center;">
+        <div style="background: var(--bg-green); color: var(--text-light); padding: 2.5rem; border-radius: 24px; text-align: center;">
+          <span style="font-size: clamp(3.5rem, 8vw, 5.5rem); font-weight: 900; line-height: 1; color: var(--accent); display: block;">3.5 m²</span>
+          <span style="font-size: 0.95rem; opacity: 0.85; display: block; margin-top: 0.5rem;">الحد الأدنى للمساحة المغطاة لكل فرد</span>
+        </div>
+        <div>
+          <span class="kicker">03 • التفاصيل والمعيار (Macro Detail)</span>
+          <h2>معيار الكرامة في المساحة المعيشية</h2>
+          <span class="en-sub">Sphere Humanitarian Standard — Covered Living Space.</span>
+          <p>وفقاً لمعايير «اسفير» العالمية، تحتاج كل أسرة إلى مساحة آمنة تحميها من المناخ القاسي، وتضمن الخصوصية والكرامة للنساء والأطفال في المخيمات.</p>
+        </div>
       </div>
     </section>
 
@@ -451,16 +457,28 @@
       </div>
     </section>
 
-    <!-- 5. Scale Comparator -->
+    <!-- 5. Scale Comparator (Rebuilt: Proportional Geometric Scale) -->
     <section id="scale" class="theme-sand">
       <div class="container">
         <span class="kicker">05 • مقارن المقاييس (Scale Comparator)</span>
-        <h2>من خيمة فردية إلى تجمع مجتمعي متكامل</h2>
-        <span class="en-sub">Comparing humanitarian footprint from 1 family to 100+ households.</span>
-        <div class="scale-bars">
-          <div class="scale-item"><strong>وحدة أسرة واحدة (5 أفراد)</strong> — 17.5 م² مساحة مغطاة<div class="scale-bar-fill" style="width: 18%;"></div></div>
-          <div class="scale-item"><strong>كتلة سكنية (16 أسرة)</strong> — نقطة مياه + إنارة شمسية مشتركة<div class="scale-bar-fill" style="width: 48%;"></div></div>
-          <div class="scale-item"><strong>مركز مجتمعي (100 أسرة)</strong> — عيادة أولية + مساحة تعليمية<div class="scale-bar-fill" style="width: 92%;"></div></div>
+        <h2>من وحدة أسرة واحدة إلى مجتمع متكامل</h2>
+        <span class="en-sub">Proportional footprint: 1x Family Unit → 16x Block → 100x Community Hub.</span>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-top: 1.75rem; align-items: end;">
+          <article style="background:#fff; padding:1.4rem; border-radius:16px; border:1px solid var(--border-light);">
+            <span style="font-size:2rem; font-weight:900; color:var(--bg-green);">1×</span>
+            <h3 style="margin-top:0.25rem;">وحدة أسرة (5 أفراد)</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--muted-dark);">17.5 م² مساحة مغطاة + خزان مياه فردي.</p>
+          </article>
+          <article style="background:#fff; padding:1.75rem; border-radius:16px; border:2px solid var(--bg-green);">
+            <span style="font-size:2.75rem; font-weight:900; color:var(--bg-green);">16×</span>
+            <h3 style="margin-top:0.25rem;">كتلة سكنية (80 فرداً)</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--muted-dark);">نقطة مياه مركزية + إنارة شمسية مشتركة.</p>
+          </article>
+          <article style="background:var(--bg-green); color:#fff; padding:2.2rem; border-radius:16px;">
+            <span style="font-size:3.5rem; font-weight:900; color:var(--accent);">100×</span>
+            <h3 style="margin-top:0.25rem; color:#fff;">مركز مجتمعي (500 فرد)</h3>
+            <p style="margin:0; font-size:0.9rem; color:var(--muted-light);">عيادة أولية + مساحة تعليمية صديقة للطفل.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -623,25 +641,26 @@
       </div>
     </section>
 
-    <!-- تسجيل الدخول -->
-    <section id="login" class="theme-dark">
-      <div class="container">
-        <span class="kicker">بوابة المنسقين والأسر • Portal Login</span>
-        <h2>تسجيل الدخول</h2>
-        <span class="en-sub">Sign in to manage camp updates or track your assistance request.</span>
-        <form id="loginForm" class="calc-box" style="grid-template-columns: 1fr; max-width: 520px;" novalidate>
-          <div>
-            <label for="loginId"><strong>رقم الهاتف أو البريد الإلكتروني</strong></label>
-            <input id="loginId" type="text" required placeholder="أدخل رقم الهاتف أو البريد" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+    <!-- تسجيل الدخول (Rebuilt: Dark Glassmorphic Portal) -->
+    <section id="login" class="theme-forest">
+      <div class="container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; align-items: center;">
+        <div>
+          <span class="kicker">بوابة المنسقين والأسر • Portal Login</span>
+          <h2>تسجيل الدخول للمتابعة الميدانية</h2>
+          <span class="en-sub">Unified access for camp coordinators and registered families.</span>
+          <p style="color: var(--muted-light);">تابع حالة طلبات المساعدة، وحدّث بيانات المخيمات، واطّلع على تقارير التوزيع الموثقة.</p>
+        </div>
+        <form id="loginForm" style="background: rgba(255,255,255,0.06); backdrop-filter: blur(12px); border: 1px solid var(--border-dark); border-radius: 20px; padding: 1.75rem;" novalidate>
+          <div style="margin-bottom: 1rem;">
+            <label for="loginId" style="display:block; margin-bottom:0.4rem;"><strong>رقم الهاتف أو البريد الإلكتروني</strong></label>
+            <input id="loginId" type="text" required placeholder="أدخل رقم الهاتف أو البريد" style="width:100%; padding:0.75rem; border:1px solid var(--border-dark); border-radius:10px; background:rgba(13,27,21,0.7); color:#fff; font-family:inherit;" />
           </div>
-          <div>
-            <label for="loginPass"><strong>رمز الدخول</strong></label>
-            <input id="loginPass" type="password" required placeholder="••••••••" style="width:100%; padding:0.7rem; margin-top:0.4rem; border:1px solid var(--border-light); border-radius:10px; font-family:inherit;" />
+          <div style="margin-bottom: 1.25rem;">
+            <label for="loginPass" style="display:block; margin-bottom:0.4rem;"><strong>رمز الدخول</strong></label>
+            <input id="loginPass" type="password" required placeholder="••••••••" style="width:100%; padding:0.75rem; border:1px solid var(--border-dark); border-radius:10px; background:rgba(13,27,21,0.7); color:#fff; font-family:inherit;" />
           </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
-            <button type="submit" class="btn">دخول</button>
-            <span id="loginFeedback" role="status" aria-live="polite" style="font-weight:700; color:var(--bg-green);"></span>
-          </div>
+          <button type="submit" class="btn" style="width:100%;">دخول إلى البوابة</button>
+          <p id="loginFeedback" role="status" aria-live="polite" style="margin:0.85rem 0 0; font-weight:700; color:var(--accent);"></p>
         </form>
       </div>
     </section>
