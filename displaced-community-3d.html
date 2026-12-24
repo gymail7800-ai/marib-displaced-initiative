@@ -146,10 +146,19 @@
     }
     .container { width: 100%; max-width: 1120px; margin-inline: auto; }
 
-    .theme-dark { background: rgba(13, 27, 21, 0.82); color: var(--text-light); }
+    .theme-dark { background: rgba(13, 27, 21, 0.88); color: var(--text-light); }
     .theme-light { background: var(--bg-light); color: var(--text-dark); }
     .theme-green { background: var(--bg-green); color: var(--text-light); }
     .theme-amber { background: var(--bg-amber); color: #141414; }
+    .theme-slate { background: #1e293b; color: #f8fafc; }
+    .theme-sand { background: #e8dfd1; color: #14221b; }
+    .theme-forest { background: #0a2419; color: #f7f4ee; }
+    .theme-terracotta { background: #7c2d12; color: #fff7ed; }
+
+    section { min-height: 115vh; }
+    .marquee-wrap { overflow: hidden; white-space: nowrap; border-block: 1px solid var(--border-dark); padding: 1rem 0; margin-top: 1.5rem; }
+    .marquee-track { display: inline-block; animation: marquee 22s linear infinite; font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
 
     .kicker {
       display: inline-block;
@@ -443,7 +452,7 @@
     </section>
 
     <!-- 5. Scale Comparator -->
-    <section id="scale" class="theme-light">
+    <section id="scale" class="theme-sand">
       <div class="container">
         <span class="kicker">05 • مقارن المقاييس (Scale Comparator)</span>
         <h2>من خيمة فردية إلى تجمع مجتمعي متكامل</h2>
@@ -492,11 +501,14 @@
     </section>
 
     <!-- 8. Gallery of Trending Topics -->
-    <section id="gallery" class="theme-dark">
+    <section id="gallery" class="theme-slate">
       <div class="container">
-        <span class="kicker">08 • أبرز القضايا المتداولة الآن (Trending Topics)</span>
+        <span class="kicker">08 • أبرز القضايا المتداولة الآن (Marquee + Gallery)</span>
         <h2>ما الذي يشغل المنظومات الإنسانية اليوم؟</h2>
         <span class="en-sub">Key shifts shaping modern humanitarian action.</span>
+        <div class="marquee-wrap" aria-hidden="true">
+          <div class="marquee-track">التوطين والقيادة المحلية • التكيف المناخي في المخيمات • المساعدات النقدية • الحماية الرقمية للبيانات • معايير اسفير العالمية • </div>
+        </div>
         <div class="gallery-grid">
           <article class="gallery-card"><h3>التوطين (Localization)</h3><p>إشراك المنظمات والمبادرات المحلية في صنع القرار وتنفيذ الاستجابة.</p></article>
           <article class="gallery-card"><h3>التكيف المناخي</h3><p>تصميم مخيمات مقاومة للسيول وموجات الحر الشديدة.</p></article>
@@ -550,7 +562,7 @@
     </section>
 
     <!-- المخيمات -->
-    <section id="camps" class="theme-green">
+    <section id="camps" class="theme-terracotta">
       <div class="container">
         <span class="kicker">المخيمات والتجمعات • Displacement Camps</span>
         <h2>نطاق التغطية الميدانية في المخيمات</h2>
